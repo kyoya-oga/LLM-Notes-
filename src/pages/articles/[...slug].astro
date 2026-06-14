@@ -1,0 +1,88 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('articles');
+  return articles
+    .filter((a) => !import.meta.env.PROD || !a.data.draft)
+    .map((entry) => ({
+      params: { slug: entry.slug },
+      props: { entry },
+    }));
+}
+
+const { entry } = Astro.props;
+const { data, slug } = entry;
+const { Content } = await render(entry);
+
+const catColors: Record<string, string> = {
+  model: '#74a9f0',
+  paper: '#5fc6a4',
+  prompt: '#d6a85f',
+};
+const catLabels: Record<string, string> = {
+  model: 'モデル発表',
+  paper: '論文',
+  prompt: 'プロンプト手法',
+};
+
+const catColor = catColors[data.category] || '#5aa0ff';
+const catLabel = catLabels[data.category] || data.category;
+const dateStr = data.publishedAt.toISOString().slice(0, 10);
+---
+
+<Base title={`${data.title} | 観測ログ`}>
+  <main class="main-detail">
+    <button class="back-btn" onclick="history.back()">← フィードに戻る</button>
+
+    <div class="detail-meta">
+      <span class="cat-label" style={{ color: catColor }}>
+        <span class="cat-dot" style={{ background: catColor }}></span>
+        {catLabel}
+      </span>
+      <span style="color: var(--faint, #5b626c);">·</span>
+      <span style="color: var(--muted, #8b929c);">{data.source}</span>
+      <span style="color: var(--faint, #5b626c);">·</span>
+      <span style="color: var(--faint, #5b626c);">{dateStr}</span>
+      {data.featured && <span style="color: var(--accent, #5aa0ff); font-weight: 500;">★ 注目</span>}
+    </div>
+
+    <h1 class="detail-title">{data.title}</h1>
+    {data.originalTitle && data.originalTitle !== data.title && (
+      <div class="detail-title-en">{data.originalTitle}</div>
+    )}
+
+    <a href={data.sourceUrl} target="_blank" rel="noopener" class="read-original-btn">
+      原文を読む
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; opacity: 0.8;">{data.source} ↗</span>
+    </a>
+
+    <!-- v1: render the MDX which contains ## Abstract + content. For future Japanese split we can add separate sections. -->
+    <div style="margin-top: 30px;">
+      <div class="section-label">ABSTRACT</div>
+      <div class="mdx-content">
+        <Content />
+      </div>
+    </div>
+
+    {data.tags && data.tags.length > 0 && (
+      <div style="margin-top:24px; display:flex; flex-wrap:wrap; gap:7px;">
+        {data.tags.map((tag: string) => (
+          <span class="tag" style="font-size:11px; padding:3px 9px; border-radius:6px;">{tag}</span>
+        ))}
+      </div>
+    )}
+
+    <div class="source-block">
+      <div class="section-label">原文 / SOURCE</div>
+      <a href={data.sourceUrl} target="_blank" rel="noopener" class="source-link">
+        {data.sourceUrl} ↗
+      </a>
+      <div style="margin-top:6px; font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--faint,#5b626c);">
+        {data.source} · {dateStr}
+      </div>
+    </div>
+  </main>
+</Base>

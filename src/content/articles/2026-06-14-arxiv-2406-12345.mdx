@@ -1,0 +1,24 @@
+---
+title: "Reinforcement Learning for Code-Specialized Language Models"
+originalTitle: "Reinforcement Learning for Code-Specialized Language Models"
+category: "paper"
+source: "arXiv"
+sourceUrl: "https://arxiv.org/abs/2406.12345"
+publishedAt: 2026-06-13
+ingestedAt: 2026-06-14
+excerpt: "We propose a new RL pipeline that incorporates execution feedback as reward. On SWE-bench-style benchmarks, our approach improves pass@1 by 12 points over prior SFT baselines without requiring human preference data."
+tags: ["RL", "code-generation", "SWE-bench"]
+featured: false
+sourceId: "arxiv:2406.12345"
+draft: false
+---
+
+## Abstract
+
+We propose a new RL pipeline that incorporates execution feedback directly as a reward signal for training code-specialized language models. The method uses unit test outcomes and static analysis signals to shape the policy, avoiding the need for expensive human preference annotations.
+
+On a range of SWE-bench-style benchmarks and internal coding tasks, the resulting models achieve a 12 point absolute improvement in pass@1 over strong supervised fine-tuning baselines while maintaining generation speed. Ablations show that combining execution feedback with a small amount of synthetic test case generation is particularly effective.
+
+We open source the training harness and a subset of the evaluation tasks.
+
+[Read the full paper on arXiv](https://arxiv.org/abs/2406.12345)

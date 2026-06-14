@@ -1,0 +1,23 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "myainews-ingest",
+	"main": "worker/ingest.ts",
+	"compatibility_date": "2026-06-14",
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
+	"triggers": {
+		"crons": [
+			"0 0 * * *"
+		]
+	},
+	"ai": {
+		"binding": "AI"
+	},
+	"r2_buckets": [
+		{
+			"binding": "ARTICLES_BUCKET",
+			"bucket_name": "myainews-articles"
+		}
+	]
+}

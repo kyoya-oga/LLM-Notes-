@@ -1,0 +1,59 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+export interface Props {
+  article: CollectionEntry<'articles'>;
+}
+
+const { article } = Astro.props;
+const { data } = article;
+
+const catColors: Record<string, string> = {
+  model: '#74a9f0',
+  paper: '#5fc6a4',
+  prompt: '#d6a85f',
+};
+
+const catLabels: Record<string, string> = {
+  model: 'モデル発表',
+  paper: '論文',
+  prompt: 'プロンプト手法',
+};
+
+const dotColor = catColors[data.category] || '#5aa0ff';
+const catLabel = catLabels[data.category] || data.category;
+
+const dateStr = data.publishedAt.toISOString().slice(0, 10);
+const href = `/articles/${article.slug}/`;
+---
+
+<a href={href} class="article-card" data-category={data.category} data-id={article.slug} style="text-decoration:none; color:inherit; display:block;">
+  <div class="card-meta">
+    <span class="cat-label" style={{ color: dotColor }}>
+      <span class="cat-dot" style={{ background: dotColor }}></span>
+      {catLabel}
+    </span>
+    <span style="color: var(--faint, #5b626c);">·</span>
+    <span style="color: var(--muted, #8b929c);">{data.source}</span>
+    <span style="color: var(--faint, #5b626c);">·</span>
+    <span style="color: var(--faint, #5b626c);">{dateStr}</span>
+    {data.featured && <span style="color: var(--accent, #5aa0ff); font-weight: 500;">★ 注目</span>}
+  </div>
+
+  <h3 class="card-title">{data.title}</h3>
+
+  <!-- For v1 English we omit or lightly show original title line only if different -->
+  {data.originalTitle && data.originalTitle !== data.title && (
+    <div class="card-title-en">{data.originalTitle}</div>
+  )}
+
+  <p class="card-excerpt">{data.excerpt}</p>
+
+  {data.tags && data.tags.length > 0 && (
+    <div class="tags">
+      {data.tags.map((tag: string) => (
+        <span class="tag">{tag}</span>
+      ))}
+    </div>
+  )}
+</a>

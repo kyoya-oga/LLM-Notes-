@@ -1,0 +1,96 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+
+const isProd = import.meta.env.PROD;
+
+const allArticles = (await getCollection('articles'))
+  .filter((entry) => !isProd || !entry.data.draft)
+  .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
+
+const counts = {
+  all: allArticles.length,
+  model: allArticles.filter((a) => a.data.category === 'model').length,
+  paper: allArticles.filter((a) => a.data.category === 'paper').length,
+  prompt: allArticles.filter((a) => a.data.category === 'prompt').length,
+};
+
+const catOrder = ['all', 'model', 'paper', 'prompt'] as const;
+const catTabLabel: Record<string, string> = {
+  all: 'すべて',
+  model: 'モデル発表',
+  paper: '論文',
+  prompt: 'プロンプト手法',
+};
+---
+
+<Base title="観測ログ / coding-LLM digest">
+  <div slot="category-bar" class="category-bar">
+    <div class="category-tabs" id="category-tabs">
+      {catOrder.map((id) => (
+        <button
+          class="tab-btn"
+          data-cat={id}
+          onclick={`filterByCat('${id}')`}
+        >
+          {catTabLabel[id]}<span class="count">({counts[id]})</span>
+        </button>
+      ))}
+    </div>
+    <span class="result-count" id="result-count">新着順 · {counts.all}件</span>
+  </div>
+
+  <main class="main-feed">
+    <div class="list-container" id="article-list">
+      {allArticles.map((article) => (
+        <ArticleCard article={article} />
+      ))}
+    </div>
+  </main>
+
+  <script>
+    // Client-side category filter to match design.html interactive tabs
+    function filterByCat(cat: string) {
+      const cards = document.querySelectorAll<HTMLElement>('#article-list .article-card');
+      let visible = 0;
+
+      cards.forEach((card) => {
+        const c = card.dataset.category || 'all';
+        if (cat === 'all' || c === cat) {
+          card.style.display = '';
+          visible++;
+        } else {
+          card.style.display = 'none';
+        }
+      });
+
+      // update active tab
+      document.querySelectorAll('#category-tabs .tab-btn').forEach((btn) => {
+        const b = btn as HTMLElement;
+        if (b.dataset.cat === cat) {
+          b.classList.add('active');
+        } else {
+          b.classList.remove('active');
+        }
+      });
+
+      // update count text
+      const countEl = document.getElementById('result-count');
+      if (countEl) {
+        countEl.textContent = `新着順 · ${visible}件`;
+      }
+    }
+
+    // Initialize: make "すべて" active, ensure all visible
+    document.addEventListener('DOMContentLoaded', () => {
+      const allTab = document.querySelector('#category-tabs .tab-btn[data-cat="all"]') as HTMLElement | null;
+      if (allTab) allTab.classList.add('active');
+
+      // Allow clicking cards even with JS (already has onclick inline)
+    });
+
+    // Expose for debug / external
+    (window as any).filterByCat = filterByCat;
+  </script>
+</Base>

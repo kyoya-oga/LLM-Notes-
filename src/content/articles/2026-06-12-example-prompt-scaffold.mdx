@@ -1,0 +1,24 @@
+---
+title: "Scaffolded prompting for reliable agent tool use"
+originalTitle: "Scaffolded prompting for reliable agent tool use"
+category: "prompt"
+source: "Personal Blog"
+sourceUrl: "https://example.com/blog/scaffolded-agent-prompts"
+publishedAt: 2026-06-11
+ingestedAt: 2026-06-12
+excerpt: "By maintaining a persistent scratchpad of prior failures and hypotheses at the top of the context, we observe a 2.4x reduction in repeated mistakes across multi-turn code agent trajectories."
+tags: ["prompting", "agents", "tool-use"]
+featured: false
+sourceId: "blog:scaffolded-agent-prompts-2026-06"
+draft: false
+---
+
+## Abstract
+
+We describe a simple scaffolding technique for LLM agents that perform tool-augmented code tasks: after every tool call or observation, the model is instructed to append a short "observation → hypothesis → next step" entry into a fixed scratchpad block placed at the very start of the prompt on subsequent turns.
+
+Across 120 multi-turn agent runs on internal SWE tasks, the scaffolded condition reduced repeated identical failures by 2.4× and increased successful task completion from 41% to 63% with no additional model calls on average.
+
+The pattern is easy to implement in any ReAct-style loop and appears complementary to better tool schemas.
+
+[Read full at example.com](https://example.com/blog/scaffolded-agent-prompts)

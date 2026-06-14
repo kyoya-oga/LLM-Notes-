@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="このサイトについて | 観測ログ">
+  <main class="main-about">
+    <a href="/" class="back-btn">← フィードに戻る</a>
+    <h1 class="about-title">このサイトについて</h1>
+
+    <div style="margin-top:20px; font-size:15px; line-height:1.85; color:var(--text-soft,#cfd3da);">
+      <p>
+        「観測ログ / coding-LLM digest」は、コーディングや LLM エージェント領域を中心に、論文・モデルリリース・実践的なプロンプト手法などの動きを追いかける個人向けニュースサイトです。
+      </p>
+      <p>
+        v1 では英語の一次情報（主に arXiv）をそのまま近い形で毎日取り込み、完全無料で自動公開しています。日本語要約・論評は将来の拡張で追加予定です。
+      </p>
+
+      <h2 style="margin:28px 0 8px; font-size:15px; color:var(--faint);">運用について</h2>
+      <ul style="padding-left:18px; line-height:1.8; color:var(--muted);">
+        <li>1日1回 GitHub Actions で arXiv から関連論文を収集</li>
+        <li>MDX としてコミット → Cloudflare Pages で静的ビルド・公開</li>
+        <li>LLM は v1 では一切使用していません（完全 $0 運用）</li>
+      </ul>
+
+      <p style="margin-top:24px; font-size:13px; color:var(--faint);">
+        ソースコードは公開リポジトリで管理しています。フィードバックや提案は歓迎します。
+      </p>
+    </div>
+  </main>
+</Base>

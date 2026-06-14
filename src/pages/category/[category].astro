@@ -1,0 +1,48 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+
+export async function getStaticPaths() {
+  const categories = ['model', 'paper', 'prompt'] as const;
+  const all = await getCollection('articles');
+  return categories.map((cat) => {
+    const filtered = all.filter((e) => e.data.category === cat && (!import.meta.env.PROD || !e.data.draft));
+    return {
+      params: { category: cat },
+      props: { category: cat, articles: filtered.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf()) },
+    };
+  });
+}
+
+const { category, articles } = Astro.props;
+
+const catLabels: Record<string, string> = {
+  model: 'モデル発表',
+  paper: '論文',
+  prompt: 'プロンプト手法',
+};
+const label = catLabels[category] || category;
+const isProd = import.meta.env.PROD;
+---
+
+<Base title={`${label} | 観測ログ`}>
+  <!-- No category bar on filtered view, or could add, but keep simple like design back-to-feed pattern -->
+  <main class="main-detail">
+    <a href="/" class="back-btn">← フィードに戻る</a>
+
+    <div style="margin: 8px 0 16px; display:flex; align-items:center; gap:8px;">
+      <span style="font-size:13px; color:var(--muted,#8b929c);">カテゴリ:</span>
+      <span style="font-weight:600;">{label}</span>
+      <span style="color:var(--faint,#5b626c);">· {articles.length}件</span>
+    </div>
+
+    <div class="list-container">
+      {articles.length === 0 ? (
+        <p style="color:var(--muted)">このカテゴリの記事はまだありません。</p>
+      ) : (
+        articles.map((article) => <ArticleCard article={article} />)
+      )}
+    </div>
+  </main>
+</Base>
